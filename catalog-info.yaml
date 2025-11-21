@@ -1,0 +1,31 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: multimodal-ai-assisted-medical-agent
+  title: Multimodal AI assisted Medical Agent
+  description: "Reference implementation of a multimodal clinical assistant using LangGraph and Google Gemini (LLM + Vision) with optional ElevenLabs audio support."
+  tags:
+    - python
+    - ml
+    - medical
+    - langgraph
+    - gemini
+  annotations:
+    github.com/project-slug: "your-org/multimodal-ai-assisted-medical-agent"
+    backstage.io/techdocs-ref: "dir:./docs"
+    scaffolder.backstage.io/template: "./template.yaml"
+  owner: user:default/hmpawar10
+spec:
+  type: service
+  lifecycle: experimental
+  system: clinical-ai
+  owner: user:default/hmpawar10
+  providesApis: []
+  consumesApis: []
+  dependsOn: []
+# Optional metadata for maintainers / contact (Backstage may use catalog annotations instead)
+metadata:
+  # Keep maintainers here for quick reference; update as needed
+  maintainers:
+    - name: "engineering-team"
+      email: "eng-team@example.com"

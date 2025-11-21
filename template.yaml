@@ -1,0 +1,115 @@
+apiVersion: backstage.io/v1beta3
+kind: Template
+metadata:
+  name: multimodal-ai-assisted-medical-agent
+  title: Multimodal AI assisted Medical Agent — Copy Project
+  description: >
+    Scaffolder template to clone and publish a copy of the Multimodal AI assisted
+    Medical Agent reference project (Gemini + LangGraph + Streamlit).
+  tags:
+    - python
+    - ml
+    - medical
+    - langgraph
+    - gemini
+spec:
+  owner: team/platform
+  type: service
+  lifecycle: experimental
+
+  parameters:
+    - title: Repository details
+      required:
+        - name
+        - owner
+        - sourceRepoUrl
+      properties:
+        name:
+          type: string
+          title: New repository name
+          description: Repository name to create in the target owner (org or user)
+        owner:
+          type: string
+          title: Target GitHub owner (org or user)
+          description: GitHub owner where the new repo will be created
+        description:
+          type: string
+          title: Repository description
+          default: "Copy of Multimodal Medical Assistant (MMA) reference project"
+        visibility:
+          type: string
+          title: Repository visibility
+          enum:
+            - private
+            - public
+          default: private
+        sourceRepoUrl:
+          type: string
+          title: Source repository Git URL
+          description: >
+            Git URL of the repository to copy. For an exact copy of this project,
+            set to the canonical repo URL (e.g. your fork or this repo).
+          default: "https://github.com/your-org/Multimodal_Medical_Agent.git"
+        branch:
+          type: string
+          title: Source branch
+          default: main
+
+  steps:
+    - id: fetch-source
+      name: Fetch project from source repository
+      action: fetch:git
+      input:
+        url: "{{ parameters.sourceRepoUrl }}"
+        branch: "{{ parameters.branch }}"
+        # fetch into workspace root; publish step will use contents
+        targetPath: "./workspace"
+
+    - id: prepare
+      name: Prepare repository metadata
+      action: execute:shell
+      input:
+        # replace README placeholders and ensure .git is removed before publishing
+        script: |
+          set -e
+          cd ./workspace
+          # remove git metadata so publish action creates a fresh repo
+          if [ -d .git ]; then rm -rf .git; fi
+          # Optionally update README or package metadata here using envsubst or yq
+          # e.g., update the project name in README, pyproject, etc. (no-op by default)
+
+    - id: publish
+      name: Publish to GitHub
+      action: publish:github
+      input:
+        owner: "{{ parameters.owner }}"
+        repo: "{{ parameters.name }}"
+        description: "{{ parameters.description }}"
+        visibility: "{{ parameters.visibility }}"
+        # publish the contents of the fetched workspace directory
+        contents: "./workspace"
+        # if you want to create an initial branch other than main, set here:
+        targetBranch: main
+
+    - id: create-issue
+      name: Create onboarding issue
+      action: github:octokit:issue
+      input:
+        owner: "{{ parameters.owner }}"
+        repo: "{{ parameters.name }}"
+        title: "Validate & Configure Secrets"
+        body: |
+          This repository was created by the Backstage scaffolder.
+          Required next steps:
+          1. Add GEMINI_API_KEY and (optionally) ELEVENLABS_API_KEY to repository secrets or your deployment secret manager.
+          2. Verify .env.example → .env and DO NOT commit .env with secrets.
+          3. Run local setup:
+             python -m venv .venv
+             .\.venv\Scripts\activate
+             python -m pip install -r requirements.txt
+          4. Validate Tesseract path on Windows if using pytesseract.
+
+  output:
+    links:
+      - url: "{{ steps.publish.output.repoUrl | default('') }}"
+        title: Repository URL
