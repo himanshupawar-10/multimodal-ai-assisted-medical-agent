@@ -16,8 +16,6 @@ Table of contents
 - Security & secrets
 - Troubleshooting
 - Contributing
-- License & contact
-
 ---
 
 Overview
