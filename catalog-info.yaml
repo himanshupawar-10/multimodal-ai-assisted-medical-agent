@@ -23,9 +23,3 @@ spec:
   providesApis: []
   consumesApis: []
   dependsOn: []
-# Optional metadata for maintainers / contact (Backstage may use catalog annotations instead)
-metadata:
-  # Keep maintainers here for quick reference; update as needed
-  maintainers:
-    - name: "engineering-team"
-      email: "eng-team@example.com"
